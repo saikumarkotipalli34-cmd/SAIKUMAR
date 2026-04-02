@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Personal Media</title>
+    <link rel="stylesheet" href="home.css">
+    <style>
+        /* Lock Screen Overlay */
+        #lock-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(15px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            color: white;
+            transition: opacity 0.5s ease;
+        }
+
+        .lock-box {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 50px 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+
+        .lock-box h2 {
+            margin-bottom: 20px;
+            border: none;
+            color: #ffcc70;
+            font-size: 32px;
+            padding-left: 0;
+        }
+
+        .lock-box input[type="password"] {
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 204, 112, 0.5);
+            background: rgba(0, 0, 0, 0.4);
+            color: white;
+            font-size: 20px;
+            width: 280px;
+            text-align: center;
+            margin-bottom: 25px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .lock-box input[type="password"]:focus {
+            border-color: #ffcc70;
+            box-shadow: 0 0 10px rgba(255, 204, 112, 0.3);
+        }
+
+        /* Main Content Container */
+        #main-content {
+            display: none;
+            width: 900px;
+            margin: 50px auto;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.15);
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 1s ease;
+        }
+
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .media-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 8px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 250px;
+        }
+
+        .media-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.6);
+            border-color: #ffcc70;
+        }
+
+        .media-card img,
+        .media-card video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .media-card img:hover {
+            opacity: 0.8;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 107, 107, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: 0.3s;
+            opacity: 0;
+            line-height: 1;
+        }
+
+        .media-card:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .delete-btn:hover {
+            transform: scale(1.1);
+            background: #ff4757;
+        }
+
+        .upload-section {
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .upload-section h2 {
+            border: none;
+            color: white;
+            font-size: 22px;
+            margin-bottom: 20px;
+            text-align: center;
+            padding-left: 0;
+        }
+
+        input[type="file"] {
+            color: white;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px dashed rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        button.btn-primary {
+            padding: 12px 30px;
+            border-radius: 25px;
+            border: none;
+            background: #ffcc70;
+            color: #333;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        button.btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 204, 112, 0.5);
+        }
+
+        .error-msg {
+            color: #ff6b6b;
+            margin-top: 15px;
+            font-size: 16px;
+            display: none;
+            font-weight: bold;
+        }
+
+        /* Fullscreen Viewer */
+        #fullscreen-viewer {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        #fullscreen-viewer img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 15px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        #close-viewer {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        #close-viewer:hover {
+            color: #ffcc70;
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Lock Screen -->
+    <div id="lock-screen">
+        <div class="lock-box">
+            <h2>🔒 Personal Vault</h2>
+            <p style="margin-bottom: 25px; color: #e0e0e0; font-size: 16px;">Please authenticate to access your private
+                media.</p>
+            <input type="password" id="pin-input" placeholder="Enter PIN ID (Default:123456)">
+            <br>
+            <button class="btn-primary" onclick="checkPin()">Unlock Vault</button>
+            <div id="pin-error" class="error-msg">Incorrect PIN. Access Denied.</div>
+        </div>
+    </div>
+
+    <!-- Back Button to match your overall site navigation -->
+    <a href="documets.html" class="prev-button"
+        style="position: fixed; top: 20px; left: 20px; padding: 10px 20px; background-color: #ffcc70; color: #333; border-radius: 20px; text-decoration: none; font-weight: bold; z-index: 100;">⬅
+        Back</a>
+
+    <!-- Main Secret Content (Hidden Initially) -->
+    <div id="main-content">
+        <header
+            style="font-size: 36px; margin-bottom: 10px; color: #ffcc70; border-bottom: 2px solid rgba(255,255,255,0.2); padding-bottom: 20px;">
+            Personal Images & Videos
+        </header>
+
+        <p style="margin-bottom: 30px; font-size: 18px; color: #e0e0e0; margin-top: 15px;">A private collection of your
+            finest memories and media.</p>
+
+        <div class="media-grid" id="mediaGallery">
+            <!-- Uploaded images and videos will dynamically spawn here -->
+        </div>
+
+        <div class="upload-section">
+            <h2>Add Media to Vault</h2>
+            <div style="display: flex; justify-content: center; width: 100%;">
+                <input type="file" id="mediaUpload" accept="image/*,video/*" multiple title="Browse Images & Videos">
+            </div>
+            <button class="btn-primary" onclick="addMedia()">Upload & Show Media</button>
+            <div id="uploadError" class="error-msg" style="color: #ffcc70;">Please browse to select an image or video
+                first!</div>
+        </div>
+    </div>
+
+    <!-- Fullscreen Viewer built into html for performance -->
+    <div id="fullscreen-viewer">
+        <span id="close-viewer" onclick="closeFullscreen()">&times;</span>
+        <img id="fullscreen-img" src="" alt="Fullscreen view">
+    </div>
+
+    <script>
+        // --- Database Logic for Permanent Storage ---
+        let db;
+        const request = indexedDB.open("PersonalVaultDB", 1);
+
+        request.onupgradeneeded = function (e) {
+            db = e.target.result;
+            if (!db.objectStoreNames.contains('media')) {
+                db.createObjectStore('media', { autoIncrement: true });
+            }
+        };
+
+        request.onsuccess = function (e) {
+            db = e.target.result;
+            loadMediaFromDB();
+        };
+
+        request.onerror = function (e) {
+            console.error("IndexedDB error:", e.target.errorCode);
+        };
+
+        function saveMediaToDB(type, src, callback) {
+            if (!db) return;
+            const transaction = db.transaction(['media'], 'readwrite');
+            const store = transaction.objectStore('media');
+            const addReq = store.add({ type: type, src: src });
+
+            addReq.onsuccess = function (e) {
+                if (callback) callback(e.target.result); // Pass the new DB ID
+            };
+
+            transaction.onerror = function () {
+                console.error("Error saving media to DB. It might be too large.");
+            }
+        }
+
+        function deleteMediaFromDB(id, cardElement) {
+            if (!db) return;
+            // Visual fade out before removing
+            cardElement.style.transform = 'scale(0)';
+            cardElement.style.opacity = '0';
+            setTimeout(() => {
+                const transaction = db.transaction(['media'], 'readwrite');
+                const store = transaction.objectStore('media');
+                store.delete(id);
+                cardElement.remove();
+            }, 300);
+        }
+
+        function loadMediaFromDB() {
+            if (!db) return;
+            const gallery = document.getElementById('mediaGallery');
+            const transaction = db.transaction(['media'], 'readonly');
+            const store = transaction.objectStore('media');
+
+            store.openCursor().onsuccess = function (e) {
+                const cursor = e.target.result;
+                if (cursor) {
+                    appendMediaToGallery(cursor.key, cursor.value.type, cursor.value.src);
+                    cursor.continue();
+                }
+            };
+        }
+
+        // --- Vault Lock Logic ---
+        function checkPin() {
+            const pin = document.getElementById('pin-input').value;
+            const errorMsg = document.getElementById('pin-error');
+            const lockScreen = document.getElementById('lock-screen');
+
+            // Setting default PIN to "172340" (your current PIN)
+            if (pin === '172340') {
+                lockScreen.style.opacity = '0';
+                setTimeout(() => {
+                    lockScreen.style.display = 'none';
+                    document.getElementById('main-content').style.display = 'block';
+                }, 500); // Wait for the fade out animation
+            } else {
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        // Trigger unlock easily by just pressing Enter key
+        document.getElementById('pin-input').addEventListener("keypress", function (event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                checkPin();
+            }
+        });
+
+        // --- Media Adding Logic ---
+        function appendMediaToGallery(id, type, src) {
+            const gallery = document.getElementById('mediaGallery');
+            const card = document.createElement('div');
+            card.className = 'media-card';
+
+            // Delete Button UI
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.innerHTML = '×';
+            deleteBtn.title = "Delete media securely";
+            deleteBtn.onclick = (e) => {
+                e.stopPropagation(); // Don't trigger fullscreen when deleting
+                deleteMediaFromDB(id, card);
+            };
+            card.appendChild(deleteBtn);
+
+            if (type === 'image') {
+                const img = document.createElement('img');
+                img.src = src;
+                // Click an image to view it fullscreen and large
+                img.onclick = () => viewFullscreen(src);
+                card.appendChild(img);
+            } else if (type === 'video') {
+                const video = document.createElement('video');
+                video.src = src;
+                video.controls = true; // Provides play, pause, volume options natively!
+                card.appendChild(video);
+            }
+
+            gallery.appendChild(card);
+        }
+
+        function addMedia() {
+            const mediaUpload = document.getElementById('mediaUpload');
+            const uploadError = document.getElementById('uploadError');
+
+            uploadError.style.display = 'none';
+
+            if (mediaUpload.files.length === 0) {
+                uploadError.style.display = 'block';
+                return;
+            }
+
+            Array.from(mediaUpload.files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const src = e.target.result;
+                    let type = '';
+
+                    if (file.type.startsWith('image/')) {
+                        type = 'image';
+                    } else if (file.type.startsWith('video/')) {
+                        type = 'video';
+                    }
+
+                    if (type) {
+                        saveMediaToDB(type, src, function (newId) {
+                            appendMediaToGallery(newId, type, src);
+                        });
+                    }
+                }
+                reader.readAsDataURL(file);
+            });
+
+            // Reset input values so you can instantly upload more
+            mediaUpload.value = '';
+        }
+
+        // --- Fullscreen View Feature ---
+        const viewer = document.getElementById('fullscreen-viewer');
+        const viewImg = document.getElementById('fullscreen-img');
+
+        function viewFullscreen(src) {
+            viewImg.src = src;
+            viewer.style.display = 'flex';
+        }
+
+        function closeFullscreen() {
+            viewer.style.display = 'none';
+            viewImg.src = '';
+        }
+    </script>
+</body>
+
+</html>

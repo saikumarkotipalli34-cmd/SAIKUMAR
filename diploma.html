@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diploma Certificates</title>
+    <link rel="stylesheet" href="home.css">
+    <style>
+        .container {
+            width: 800px;
+            margin: 50px auto;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.15);
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 1s ease;
+        }
+        .documents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .doc-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: left;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s;
+            cursor: default;
+        }
+        .doc-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.4);
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #ffcc70;
+        }
+        .doc-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+        .doc-card h3 {
+            color: #ffcc70;
+            margin-bottom: 10px;
+            font-size: 20px;
+            border: none;
+            padding: 0;
+        }
+        .doc-card p {
+            color: #e0e0e0;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        .upload-section {
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .upload-section h2 {
+            border: none;
+            color: white;
+            font-size: 20px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        input[type="file"] {
+            color: white;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px dashed rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            width: 45%;
+        }
+        button.btn-primary {
+            padding: 12px 30px;
+            border-radius: 25px;
+            border: none;
+            background: #ffcc70;
+            color: #333;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+        button.btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 204, 112, 0.4);
+        }
+    </style>
+
+</head>
+
+<body>
+    <a href="documets.html" class="prev-button"
+        style="position: fixed; top: 20px; left: 20px; padding: 10px 20px; background-color: #ffcc70; color: #333; border-radius: 20px; text-decoration: none; font-weight: bold;">⬅
+        Back to Documents</a>
+
+    <div class="container">
+        <header
+            style="font-size: 32px; margin-bottom: 20px; color: #ffcc70; border-bottom: 2px solid rgba(255,255,255,0.2); padding-bottom: 20px;">
+            Diploma Certificates</header>
+        
+        <p style="margin-bottom: 30px; font-size: 18px; color: white;">A showcase of exceptional achievements and technical excellence.</p>
+
+        <div class="documents-grid">
+            <div class="doc-card">
+                <div class="doc-icon">🎓</div>
+                <h3>Advanced Web Mastery</h3>
+                <p>An exceptional certification demonstrating top-tier expertise in building responsive, dynamic, and beautiful web applications. This showcases a profound understanding of modern web technologies, pushing boundaries in user-centric design.</p>
+            </div>
+            <div class="doc-card">
+                <div class="doc-icon">🏆</div>
+                <h3>UI/UX Excellence Award</h3>
+                <p>Awarded for outstanding creativity and precision in interface design. This represents a keen eye for aesthetics, ensuring that applications are not only highly functional but visually stunning, bringing life to every user interaction.</p>
+            </div>
+            <div class="doc-card">
+                <div class="doc-icon">🏅</div>
+                <h3>Problem Solving Innovator</h3>
+                <p>A prestigious recognition for tackling complex technical challenges with innovative logic and elegant code. This certifies an extraordinary analytical skillset capable of delivering high-performance solutions with flawless execution.</p>
+            </div>
+        </div>
+
+        <div class="upload-section">
+            <h2>Upload New Certificate</h2>
+            <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+                <input type="file" id="imageUpload" accept="image/*" multiple title="Upload Images">
+                <input type="file" id="docUpload" accept=".pdf,.doc,.docx,.txt" title="Upload Documents">
+            </div>
+            <br>
+            <button class="btn-primary" onclick="showImages()">Save & Add More</button>
+            <div id="imageContainer" style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;"></div>
+        </div>
+    </div>
+    <script>
+        function showImages() {
+            const imageContainer = document.getElementById('imageContainer');
+            const imageUpload = document.getElementById('imageUpload');
+            const docUpload = document.getElementById('docUpload');
+            
+            // Remove the error message if it's there
+            if (imageContainer.innerHTML.includes('Please select')) {
+                imageContainer.innerHTML = '';
+            }
+
+            let fileAdded = false;
+            
+            // Process uploaded images
+            if (imageUpload.files.length > 0) {
+                fileAdded = true;
+                Array.from(imageUpload.files).forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.style.width = '150px';
+                        img.style.height = '150px';
+                        img.style.objectFit = 'cover';
+                        img.style.borderRadius = '10px';
+                        img.style.border = '2px solid #ffcc70';
+                        img.style.boxShadow = '0 5px 15px rgba(0,0,0,0.3)';
+                        imageContainer.appendChild(img);
+                    }
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            // Process uploaded documents
+            if (docUpload.files.length > 0) {
+                fileAdded = true;
+                Array.from(docUpload.files).forEach(file => {
+                    const docDiv = document.createElement('div');
+                    docDiv.style.width = '150px';
+                    docDiv.style.height = '150px';
+                    docDiv.style.display = 'flex';
+                    docDiv.style.flexDirection = 'column';
+                    docDiv.style.justifyContent = 'center';
+                    docDiv.style.alignItems = 'center';
+                    docDiv.style.background = 'rgba(255,255,255,0.1)';
+                    docDiv.style.borderRadius = '10px';
+                    docDiv.style.border = '1px solid rgba(255,255,255,0.2)';
+                    docDiv.style.padding = '10px';
+                    docDiv.style.boxSizing = 'border-box';
+                    
+                    const icon = document.createElement('div');
+                    icon.innerHTML = '📄';
+                    icon.style.fontSize = '40px';
+                    icon.style.marginBottom = '10px';
+                    
+                    const text = document.createElement('p');
+                    text.innerText = file.name;
+                    text.style.color = '#e0e0e0';
+                    text.style.fontSize = '12px';
+                    text.style.textAlign = 'center';
+                    text.style.wordBreak = 'break-word';
+                    text.style.margin = '0';
+
+                    docDiv.appendChild(icon);
+                    docDiv.appendChild(text);
+                    imageContainer.appendChild(docDiv);
+                });
+            }
+            
+            if (!fileAdded) {
+                // Only show inline error if container is empty
+                if (imageContainer.children.length === 0) {
+                    imageContainer.innerHTML = '<p style="color: #ffcc70;">Please select an image or document first!</p>';
+                } else {
+                    alert("Please select a file to add!");
+                }
+            } else {
+                // Clear the inputs to allow adding MORE files
+                imageUpload.value = '';
+                docUpload.value = '';
+            }
+        }
+    </script>
+</body>
+
+</html>
